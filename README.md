@@ -1,2 +1,2 @@
 # DPGA-TextSyn
-Code for DPGA-TextSyn by szzhh
+Code for DPGA-TextSyn
