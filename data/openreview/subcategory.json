@@ -1,0 +1,76 @@
+{
+  "Area: Applications (eg, speech processing, computer vision, NLP)": {
+    "Subcategories": [
+      "Recommendation: 3: reject, not good enough",
+      "Recommendation: 6: marginally above the acceptance threshold"
+    ],
+    "Probabilities": [
+      0.5,
+      0.5
+    ]
+  },
+  "Area: Deep Learning and representational learning": {
+    "Subcategories": [
+      "Recommendation: 3: reject, not good enough",
+      "Recommendation: 5: marginally below the acceptance threshold",
+      "Recommendation: 6: marginally above the acceptance threshold"
+    ],
+    "Probabilities": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333
+    ]
+  },
+  "Area: Machine Learning for Sciences (eg biology, physics, health sciences, social sciences, climate/sustainability )": {
+    "Subcategories": [
+      "Recommendation: 8: accept, good paper"
+    ],
+    "Probabilities": [
+      1.0
+    ]
+  },
+  "Area: Neuroscience and Cognitive Science (e.g., neural coding, brain-computer interfaces)": {
+    "Subcategories": [
+      "Recommendation: 8: accept, good paper"
+    ],
+    "Probabilities": [
+      1.0
+    ]
+  },
+  "Area: Probabilistic Methods (eg, variational inference, causal inference, Gaussian processes)": {
+    "Subcategories": [
+      "Recommendation: 6: marginally above the acceptance threshold"
+    ],
+    "Probabilities": [
+      1.0
+    ]
+  },
+  "Area: Reinforcement Learning (eg, decision and control, planning, hierarchical RL, robotics)": {
+    "Subcategories": [
+      "Recommendation: 3: reject, not good enough",
+      "Recommendation: 6: marginally above the acceptance threshold"
+    ],
+    "Probabilities": [
+      0.5,
+      0.5
+    ]
+  },
+  "Area: Social Aspects of Machine Learning (eg, AI safety, fairness, privacy, interpretability, human-AI interaction, ethics)": {
+    "Subcategories": [
+      "Recommendation: 6: marginally above the acceptance threshold",
+      "Recommendation: 8: accept, good paper"
+    ],
+    "Probabilities": [
+      0.5,
+      0.5
+    ]
+  },
+  "Area: Unsupervised and Self-supervised learning": {
+    "Subcategories": [
+      "Recommendation: 5: marginally below the acceptance threshold"
+    ],
+    "Probabilities": [
+      1.0
+    ]
+  }
+}

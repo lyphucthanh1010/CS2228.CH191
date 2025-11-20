@@ -1,0 +1,15 @@
+{
+    "epoch": 1.0,
+    "test_accuracy_all": 0.21229448914527893,
+    "test_accuracy_class_1": 0.0,
+    "test_accuracy_class_2": 0.0,
+    "test_accuracy_class_3": 0.05921052631578947,
+    "test_accuracy_class_4": 0.0,
+    "test_accuracy_class_5": 0.9614711033274956,
+    "test_confusion_matrix": "[[  0   0   0   0  17]\n [  0   0  26   0 528]\n [  0   0  45   0 715]\n [  0   0  56   0 840]\n [  0   0  22   0 549]]",
+    "test_inception_score": 1.000008463859558,
+    "test_loss": 1.5775796175003052,
+    "test_runtime": 5367.5046,
+    "test_samples_per_second": 0.521,
+    "test_steps_per_second": 0.016
+}

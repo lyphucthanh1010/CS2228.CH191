@@ -28,7 +28,8 @@ from numpy import mean,std
 from numpy import exp
 import datasets
 import numpy as np
-from datasets import load_dataset, load_metric
+from datasets import load_dataset
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
 import evaluate
 from math import floor
 import transformers
@@ -45,7 +46,7 @@ from transformers import (
     default_data_collator,
     set_seed,
 )
-from transformers.trainer_utils import get_last_checkpoint
+from transformers.trainer_utils import IntervalStrategy, get_last_checkpoint
 from transformers.utils import check_min_version
 from transformers.utils.versions import require_version
 from sklearn.metrics import confusion_matrix
@@ -89,7 +90,7 @@ def num_tokens_from_string(string, encoding):
 class DataTrainingArguments:
     """
     Arguments pertaining to what data we are going to input our model for training and eval.
-    Using `HfArgumentParser` we can turn this class
+    Using HfArgumentParser we can turn this class
     into argparse arguments to be able to specify them on
     the command line.
     """
@@ -123,7 +124,7 @@ class DataTrainingArguments:
         default=True,
         metadata={
             "help": (
-                "Whether to pad all samples to `max_seq_length`. "
+                "Whether to pad all samples to max_seq_length. "
                 "If False, will pad the samples dynamically when batching to the maximum length in the batch."
             )
         },
@@ -174,7 +175,7 @@ class DataTrainingArguments:
     )
 
     
-    def __post_init__(self):
+    def _post_init_(self):
         if self.task_name is not None:
             self.task_name = self.task_name.lower()
             if self.task_name not in task_to_keys.keys():
@@ -185,11 +186,11 @@ class DataTrainingArguments:
             raise ValueError("Need either a GLUE task, a training/validation file or a dataset name.")
         else:
             train_extension = self.train_file.split(".")[-1]
-            assert train_extension in ["csv", "json"], "`train_file` should be a csv or a json file."
+            assert train_extension in ["csv", "json"], "train_file should be a csv or a json file."
             validation_extension = self.validation_file.split(".")[-1]
             assert (
                 validation_extension == train_extension
-            ), "`validation_file` should have the same extension (csv or json) as `train_file`."
+            ), "validation_file should have the same extension (csv or json) as train_file."
 
 
 @dataclass
@@ -223,7 +224,7 @@ class ModelArguments:
         default=False,
         metadata={
             "help": (
-                "Will use the token generated when running `transformers-cli login` (necessary to use this script "
+                "Will use the token generated when running transformers-cli login (necessary to use this script "
                 "with private models)."
             )
         },
@@ -246,9 +247,64 @@ class ModelArguments:
     )
 
 
+class CustomTrainingArguments(TrainingArguments):
+    def _post_init_(self):
+        adjustments = []
+        if self.load_best_model_at_end:
+            raw_save = self._dict_.get("save_strategy")
+            raw_eval = self._dict_.get("eval_strategy")
+            raw_eval_deprecated = self._dict_.get("evaluation_strategy")
+            if raw_eval is None and raw_eval_deprecated is not None:
+                raw_eval = raw_eval_deprecated
+            if raw_save is None and raw_eval is None:
+                default_strategy = "epoch"
+                self._dict_["save_strategy"] = default_strategy
+                self._dict_["eval_strategy"] = default_strategy
+                self._dict_["evaluation_strategy"] = default_strategy
+                adjustments.append(f"defaulting strategies to '{default_strategy}'")
+            elif raw_save is None:
+                self._dict_["save_strategy"] = raw_eval
+                adjustments.append(f"setting save_strategy to '{raw_eval}'")
+            elif raw_eval is None:
+                self._dict_["eval_strategy"] = raw_save
+                self._dict_["evaluation_strategy"] = raw_save
+                adjustments.append(f"setting eval_strategy to '{raw_save}'")
+            elif str(raw_save) != str(raw_eval):
+                self._dict_["eval_strategy"] = raw_save
+                self._dict_["evaluation_strategy"] = raw_save
+                adjustments.append(
+                    f"aligning eval_strategy '{raw_eval}' to match save_strategy '{raw_save}'"
+                )
+        super()._post_init_()
+        if self.load_best_model_at_end and self.save_strategy != self.eval_strategy:
+            if self.save_strategy != IntervalStrategy.NO:
+                logger.warning(
+                    "--load_best_model_at_end requires matching strategies; setting eval_strategy to %s",
+                    self.save_strategy,
+                )
+                self.eval_strategy = self.save_strategy
+                self.evaluation_strategy = self.save_strategy
+            elif self.eval_strategy != IntervalStrategy.NO:
+                logger.warning(
+                    "--load_best_model_at_end requires matching strategies; setting save_strategy to %s",
+                    self.eval_strategy,
+                )
+                self.save_strategy = self.eval_strategy
+            else:
+                logger.warning(
+                    "--load_best_model_at_end cannot be used when both strategies are 'no'; disabling flag."
+                )
+                self.load_best_model_at_end = False
+        if adjustments:
+            logger.warning(
+                "--load_best_model_at_end adjustments: %s",
+                "; ".join(adjustments),
+            )
+
+
 class CustomCallback(TrainerCallback):
-    
-    def __init__(self, trainer,predict_dataset) -> None:
+
+    def __init__(self, trainer,predict_dataset):
         super().__init__()
         self._trainer = trainer
         self._predict_dataset =predict_dataset
@@ -258,16 +314,24 @@ class CustomCallback(TrainerCallback):
             control_copy = deepcopy(control)
             epoch = state.epoch
             metrics= self._trainer.evaluate(eval_dataset=self._predict_dataset, metric_key_prefix="test")
-            self._trainer.log_metrics(f"test_{epoch}", metrics)
-            self._trainer.save_metrics(f"test_{epoch}", metrics)
+            self._trainer.log_metrics(f"test{epoch}", metrics)
+            self._trainer.save_metrics(f"test{epoch}", metrics)
             return control_copy
 
 def main():
     # See all possible arguments in src/transformers/training_args.py
     # or by passing the --help flag to this script.
     # We now keep distinct sets of args, for a cleaner separation of concerns.
-
-    parser = HfArgumentParser((ModelArguments, DataTrainingArguments, TrainingArguments))
+    cli_args = sys.argv[1:]
+    # Keep backwards compatibility with deprecated flag names.
+    for idx, token in enumerate(cli_args):
+        if token == "--evaluation_strategy":
+            cli_args[idx] = "--eval_strategy"
+        elif token.startswith("--evaluation_strategy="):
+            cli_args[idx] = token.replace("--evaluation_strategy", "--eval_strategy", 1)
+    if cli_args != sys.argv[1:]:
+        sys.argv = [sys.argv[0]] + cli_args
+    parser = HfArgumentParser((ModelArguments, DataTrainingArguments, CustomTrainingArguments))
     if len(sys.argv) == 2 and sys.argv[1].endswith(".json"):
         # If we pass only one argument to the script and it's the path to a json file,
         # let's parse it to get our arguments.
@@ -289,7 +353,6 @@ def main():
     transformers.utils.logging.enable_default_handler()
     transformers.utils.logging.enable_explicit_format()
 
-    # Log on each process the small summary:
     logger.warning(
         f"Process rank: {training_args.local_rank}, device: {training_args.device}, n_gpu: {training_args.n_gpu}"
         + f"distributed training: {bool(training_args.local_rank != -1)}, 16-bits training: {training_args.fp16}"
@@ -309,7 +372,7 @@ def main():
         elif last_checkpoint is not None and training_args.resume_from_checkpoint is None:
             logger.info(
                 f"Checkpoint detected, resuming training at {last_checkpoint}. To avoid this behavior, change "
-                "the `--output_dir` or add `--overwrite_output_dir` to train from scratch."
+                "the --output_dir or add --overwrite_output_dir to train from scratch."
             )
 
     # Set seed before initializing model.
@@ -363,28 +426,31 @@ def main():
         data_files = {"train": data_args.train_file, "validation": data_args.validation_file}
 
         # Get the test dataset: you can provide your own CSV/JSON test file (see below)
-        # when you use `do_predict` without specifying a GLUE benchmark task.
+        # when you use do_predict without specifying a GLUE benchmark task.
         if training_args.do_predict:
             if data_args.test_file is not None:
                 train_extension = data_args.train_file.split(".")[-1]
                 test_extension = data_args.test_file.split(".")[-1]
                 assert (
                     test_extension == train_extension
-                ), "`test_file` should have the same extension (csv or json) as `train_file`."
+                ), "test_file should have the same extension (csv or json) as train_file."
                 data_files["test"] = data_args.test_file
             else:
-                raise ValueError("Need either a GLUE task or a test file for `do_predict`.")
+                raise ValueError("Need either a GLUE task or a test file for do_predict.")
 
         for key in data_files.keys():
             logger.info(f"load a local file for {key}: {data_files[key]}")
+
+        load_kwargs = {"cache_dir": model_args.cache_dir}
+        if model_args.use_auth_token and data_args.dataset_name:
+            load_kwargs["use_auth_token"] = True
 
         if data_args.train_file.endswith(".csv"):
             # Loading a dataset from local csv files
             raw_datasets = load_dataset(
                 "csv",
                 data_files=data_files,
-                cache_dir=model_args.cache_dir,
-                use_auth_token=True if model_args.use_auth_token else None,
+                **load_kwargs,
             )
 
         else:
@@ -392,8 +458,7 @@ def main():
             raw_datasets = load_dataset(
                 "json",
                 data_files=data_files,
-                cache_dir=model_args.cache_dir,
-                use_auth_token=True if model_args.use_auth_token else None,
+                **load_kwargs,
             )
         
     
@@ -586,10 +651,13 @@ def main():
 
     # Get the metric function
     if data_args.task_name is not None:
-        metric = load_metric("glue", data_args.task_name)
+        metric = evaluate.load("glue", data_args.task_name)
     else:
         # metric = load_metric("accuracy",trust_remote_code=True)
-        metric = evaluate.load("metrics/accuracy/accuracy.py")
+        try:
+            metric = evaluate.load("accuracy")
+        except (FileNotFoundError, ValueError):
+            metric = evaluate.load("metrics/accuracy/accuracy.py")
 
     # assumes images have the shape 299x299x3, pixels in [0,255]
     def calculate_inception_score(yhat, n_split=5, eps=1E-16):
@@ -616,7 +684,7 @@ def main():
         is_avg, is_std = mean(scores), std(scores)
         return is_avg
 
-    # You can define your custom compute_metrics function. It takes an `EvalPrediction` object (a namedtuple with a
+    # You can define your custom compute_metrics function. It takes an EvalPrediction object (a namedtuple with a
     # predictions and label_ids field) and has to return a dictionary string to float.
     def compute_metrics(p: EvalPrediction):
         preds_prob = p.predictions[0] if isinstance(p.predictions, tuple) else p.predictions
@@ -724,7 +792,7 @@ def main():
             trainer.log_metrics("test", metrics)
             trainer.save_metrics("test", combined if task is not None and "mnli" in task else metrics)
 
-            # Removing the `label` columns because it contains -1 and Trainer won't like that.
+            # Removing the label columns because it contains -1 and Trainer won't like that.
             predict_dataset = predict_dataset.remove_columns("label")
             predictions = trainer.predict(predict_dataset, metric_key_prefix="predict").predictions
             predictions = np.squeeze(predictions) if is_regression else np.argmax(predictions, axis=1)

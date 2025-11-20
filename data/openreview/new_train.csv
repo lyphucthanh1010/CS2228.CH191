@@ -1,0 +1,531 @@
+text,label2,label1
+"The paper proposed a reinforcement learning based approach for automatically predicting graph augmentations for a graph neural network (GNN) classification problem. The authors argue that label invariance (data augmentations that do not affect labels) is an important, unsolved problem for GNN, and propose a technique to maximize this property. Previous automatic graph augmentation methods did not consider labels, while the proposed method does. Experimental results demonstrate a marked improvement in classification accuracy on several benchmark datasets.
+
+The paper highlights and addresses an important problem in graph classification: how to perturb data without affecting label information. To address this problem, a reinforcement learning approach is proposed and extensive experiments demonstrate the utility of the technique. The paper is very well-written and easy to understand. Summary of related work is also extensive.
+
+The key weakness is the lack of evaluation of the label invariance property. It’s not clear how often does the reinforcement learning method generate graphs that retain the same labels. Since this property is key to the motivation of the paper, I would like to see an analysis of how it is maintained.
+
+Overall, the paper should be a strong contribution to the conference. However, evaluation of the key component of the paper (label invariance) is missing. If the authors are able to address this concern, I will increase my rating.
+
+EDIT: after reading through author rebuttals and other reviews, my concerns have been addressed and I increased my rating.",Recommendation: 6: marginally above the acceptance threshold,Area: Deep Learning and representational learning
+"In this work, the authors present DeepDFA, a dataflow analysis-guided graph learning framework and embedding that use program semantic features for vulnerability detection. In experiment, they show DeepDFA ranked first in recall, first in generalizing over unseen projects, and second in F1 among all the state-of-the-art models they experimented with.
+Strength:
+The paper is easy to follow in general.
+Vulnerability detection using graph learning is an important problem.
+
+Weaknesses:
+The authors explored to use graph learning for vulnerability detection, but the novelty is minor:
+(1)The analogy of dataflow analysis and graph learning is somewhat trivial especially when there are already several existing works, for example, “ProGraML: A Graph-based Program Representation for Data Flow Analysis and Compiler Optimizations. ICML 2021” as this paper cited.
+
+(2)Moreover, the dataflow embedding in this paper, which only select API calls, data type, Constant, and Operator, seems not strong enough to represent dataflow. There is also other more important information, for example, tainted value or expressions, path constraint, and so on. Take the example in Figure 1, as the authors explained at the end of section 3.3, they show a null-pointer dereference vulnerability because the definition d1:str=NULL can reach the dereference at v4. How about when there is an if statement that checks whether str == NULL, if it does, program will terminate. Will DeepDFA also report a null-pointer dereference vulnerability since path constraints are omitted in the dataflow embedding? 
+
+(3)The evaluation also should be improved, both in setting and description. 
+
+(3.1) I wonder what level and what kinds of vulnerability DeepDFA is able to detect? 
+In evaluation, the authors did not compare with ProGraML, which is the most related to this work. Although ProGraML was evaluated on device mapping and algorithm classification, ProGraML is also able to do data flow tasks (referring to ProGraML’s evaluation), such as Reachability analysis, Dominance analysis, liveness analysis, and so on. Since the two works are so related, it would be better to compare them in Reachability analysis, Dominance analysis, liveness analysis, and so on. If possible, also compare the ability of vulnerability detection by self-implementation based on ProGraML.
+ 
+ 
+(3.2) As I know, CodeBERT is a model for natural language code search and code documentation generation, how the authors apply CodeBERT for vulnerability detection, and what kinds of vulnerability can be detected? It would be better to give more details.
+ 
+ 
+(3.3) In the evaluation, the authors only show F1 score, precision, recall. What kinds of vulnerabilities are detected in the experiments? It would be better to show more details of the vulnerabilities.
+ 
+ 
+(3.4) I noticed there are some closely related works not included and discussed:
+“Learning to Represent Programs with Graphs, ICLR2018”
+""Learning semantic program embeddings with graph interval neural network. OOPSLA 2020”
+
+
+The authors explored to use graph learning for vulnerability detection, but the novelty is minor:
+(1)The analogy of dataflow analysis and graph learning is somewhat trivial especially when there are existing works, for example“ProGraML: A Graph-based Program Representation for Data Flow Analysis and Compiler Optimizations. ICML 2021” as this paper cited.
+(2)Moreover, the dataflow embedding in this paper, which only select API calls, data type, Constant, and Operator, seems not strong enough to represent dataflow. 
+(3)The author shows experiment details, but can be improved
+
+","Recommendation: 3: reject, not good enough","Area: Applications (eg, speech processing, computer vision, NLP)"
+"Goal: The paper addresses the brittleness challenge with semantic parsing based QA systems. For some questions models don’t produce bad logical forms that are not executable, which means they get no answer. 
+
+Method: Use a direct answer generator. Instead of using a separate answer generator, you can use the same “reader” to generate both the logical form and an answer. If the logical form executes, use its answer. Otherwise, use the direct answer.
+
+Evaluation: The paper compares against models that only use direct answer generation methods or ones that use logical form execution methods, on multiple datasets.
+
+Key Contributions: 
+The combination method and an empirical evaluation that shows it works better on multiple datasets.
+Ablation studies and analysis that shed some light on joint training for logical form and answer generation, sensitivity to answer combination method, impact of retrieval system, and beam search choices. 
+
+Strengths:
+1. The main idea of combining two types of answering methods is simple, well-motivated and turns out to be effective.
+
+2. Having a single reader that can do both logical form generation and direct answer generation, rather than having two separate readers is efficient. 
+
+Weaknesses:
+
+1. While I am convinced that the paper makes a convincing argument for the above contributions, it doesn’t seem interesting enough. It only appears to be a step beyond ensembling, where the systems being ensembled are just two routes to answer from the same reader.  
+
+Update after author response: As the authors argue in their rebuttal, this characterization is a bit restrictive and there is value to empirically demonstrating that a single reader can be used to provide two routes. 
+
+2. The ablation analyses, unfortunately, don't yield any interesting insights --- what works is to take the answer from the logical form if it executes otherwise use the direct answer; joint training doesn't yield added benefits over separate readers; DPR works better than BM25; more training improves all models; more passages improves; larger beam sizes improve
+
+
+3. Combining two routes of answering is useful but it doesn't quite shed light on the failure modes of the individual methods. For example, it would be nice to gain insight on the questions for which we can get answers via the direct generation method but not via logical form execution. 
+
+Update after author response: The authors have added additional analyses that provide more details on where the combination works and to some extent on why the combination works. 
+
+Additional Comments/Questions to the authors:
+
+1. Other types of combinations: Since you are effectively combining two types of methods for generating answers, would it be useful to think about other choices of two methods for combining answers? This could be a simple “ensembling” strategy which serves as a comparison point. The ablation you did in Table 4 is one such instance. For example, you could take one of the baseline methods for direct answer and combine it with answers from one of the execution based methods. You can also combine two methods of the same type also. 
+
+2. Oracle experiments: It would be useful to know what the upper-bound performance you can hope for if you allowed an oracle to choose between the top answer from the direct and execution based method? Or is it the case that the execution method if it returns an answer is always the correct one. Examples in Table 9 in Appendix are helpful but it doesn’t quite answer the question above.
+
+3. Question difficulty: It would be useful to know the performance of the direct answer generation accuracy on the set of questions for which the logical form based execution fails. Is this accuracy the same as the accuracy over the entire set of questions? Or is this subset somehow easier/harder for direct answer generation?
+
+The main idea is well-motivated. The basic idea that combining directly generated answer when logical form based execution fails is useful but is expected. The interesting contribution perhaps is in showing we can achieve this without having to ensemble outputs from two separate systems. But otherwise I am struggling to see what new useful information we learn here. 
+
+Update after author response: The analyses and experiments from the authors provide additional information that add value to the paper.
+",Recommendation: 6: marginally above the acceptance threshold,"Area: Applications (eg, speech processing, computer vision, NLP)"
+"This paper is a combination of two previous works. One is about logical (boolean) compositional mechanisms for multitask learning, and the other is about logical formalisms for temporal skills, both in the context of typical reinforcement learning problems. The idea is to lift the first (composing behaviors in a structured way from individual Q-functions basically) to the case of of temporally extended behaviors, in this case modeled as reward machines. The overall idea is to come up with so-called skill machines, which can represent both types of structure. The idea is evaluated on a couple of domains, where the goal is to show that many different (composed) skills can be learned (or zero-shot, computed/assembled) from a couple of basic (temporal) skills.
+The main strength of the paper is the proposed combination of methods. I think it makes a lot of sense, it is based on very recent work, and I see the potential. The paper appears polished, sketches related work, and the experiments show progress.
+
+A main weakness is the description of the method, the buildup of the story and the motivations/examples. This paper is in my top-k papers ever that are hard to review, hence any remark I make here could be the result of a misunderstanding on my side (disclaimer) but I do think it is mainly due to a poor description. I'm very knowledgeable of all the related work, and in particular the temporal/logical side of the matters, but I have a hard time understanding the method from its particular description in the text (and the appendices do not help much, since not much additional information is included).
+
+The introduction section and Section 2 up to 2.2. are very clear in terms of setup, contributions and approach. Section 2.1. just gives the flavor of multi-task learning, compositions of Q-functions and so on, that are necessary for the rest of the paper. However, Section 2.2. is (in my opinion, and I re-checked the original papers on this topic) not understandable for the general (RL) reader, since it involves many things in only three small paragraphs, even though it implicitly assumes knowledge of how such machines work. For example, the ""joint MDP"" is used, but this relies on knowing more about temporal logic, the ability to compile into automata and the cross-product of machines with the MDP to create such a joint MDP. Later on in the paper, additional mentionings are made of for example ""product"" (page 4) and ""cross product"" (page 5) but never really explained. At this stage it would or could be an obvious thing to say that if we can see the problem as a joint MDP, and I mean the full product model, it again is a Markovian problem (which is the trick in many other papers in this area), hence the approach in Section 2.1. would already apply immediately (since the temporal dimension is compiled out essentially), and the combination will work. Ofcourse... you want to keep as much of the method on an abstract level (hence the reward machine) and you need more. In Section 3.1. the task space is first again formalized as a full product model and the compositional mechanism of Section 2.1. generalized to linear preferences over task primitives. I think this all makes sense, and is clear. The only thing that is not helping, is all the subtle differences of tasks, primitives, skills, goals, skill primitives and many other terms; in my opinion this could be made more clear throughout the paper too.
+
+Section 3.3 is where I think most of the confusion comes from. I think that the motivation and definition of skill machines needs much more explanation and formalization. I you look at the Figures 1 and 2, we see that they are essentially reward machines (in structure) but the difference lies in the ""preferences"" on the lower parts of the nodes, which give preferences over action choices (in the reward machines, thus not actually action choices, but the condition of going from one high-level node to another). But, even though I have some general understanding of how this would be done (based on earlier definitions in the paper) the text and formalization as given here, are incomplete to me. The motivations for the preferences (state transitions and goals) and how they can be found, and what they mean, does not become clear enough (also not from the proofs of the definitions). Also the additional description of additional learning steps (on page 6) to finetune approximate SMs, is not clear enough for me. 
+
+Section 4 on the experiments has mixed quality, in my opinion. I think the experimental setup and selection of experiments is fine, and clearly is targeted at showing the composition of temporal skills and the reuse or zero-shot computation of new skills is clear. The last experiment with the moving domain, and the exact (motivation for) the particular setup in learning needs more description. But overall, the texts in this section are somehow describing a lot, yet at the same time not very clear and structured. When only looking at the graphs, I see the main message, but the texts do not help much. Overall, I see that what the authors want to show is in the results: for example, the composition of ""pick up blue objects or squares, but never blue squares"" and then repeating it, is a clear example of the composition of temporal skills, and it works.
+
+Additional aspects:
+- Just before Section 2: ""high-dimensional video game"". This does seem relevant for the experiments at all, right? Same for the remarks about it in Section 4.3. itself.
+- Even though I think Section 2.1. contains enough information, I do wish more information would be given about the limitations, and also on the exact motivation for the third rule on negation (generally it looks like Fuzzy operaters by the way, but that is not relevant here).
+- Section 2.2. talks about general and simple RMs but it is sometimes unclear which one is the main one to go later on. Maybe be more clear about it here. This section could also use a big illustration of things. Also not clear whether the ""function"" or ""scalar"" difference is intuitive without illustrations.
+- It is not explained how to move through a (*) location without ""breaking any decoration"" (see Fig 1 left vs caption).
+- The formalization in Def 2. uses subscript 0 essentially for the background MPD even though in this context (with automata) it can be confused with the starting state.
+- The discussion of multi-task setups, CRM, HRM and the use of experience for multiple skills is something that is known in hierarchical RL as well, and options. This aspect could be discussed more in detail here, combined with the last part of Section 3 on additional learning phases in the SMs.
+- I think the first line of the conclusion is confusing (in the light of the remarks above too) in the sense that skills machines are ""finite state machines that can be learned..."". It is factually not true, since the automata themselves are not learned (but some parameters are computed or finetuned) and maybe this illustrates some of the confusion I have with parts of the paper still. 
+
+A mixed evaluation, and one of these harder to review papers in my opinion. I clearly see the technical and conceptual positives in this paper, and I see the potential and the interesting outcomes of the paper. Yet, the description of some parts of the technical aspects is not yet clear enough for me to fully evaluate it. I do not want to kill a (potentially) good paper, hence I vote for a (weak) accept and await the discussion to see whether it can be improved still.",Recommendation: 6: marginally above the acceptance threshold,"Area: Reinforcement Learning (eg, decision and control, planning, hierarchical RL, robotics)"
+"The authors consider the problem of crafting adversarial attacks that are transferable across different deep neural networks architectures (DNNs). In order to solve this problem the authors propose to craft the attacks on Bayesian neural networks (BNNs) trained with Gaussian posterior approximations. On a set of experiments on Cifar-10 and ImageNet the authors show that their approach outperforms state-of-the-art methods.
+Strengths
+
+- The main idea of the paper, which is to use BNNs to obtain transferable adversarial attacks, is clear and intuitive
+
+- Experimental results are convincing and show that the proposed method outperforms competitive algorithms
+
+Weaknesses
+
+- A recent paper [Gubri et al (2022a)] also explored BNNs to obtain transferable attacks. While the methods in this paper seem to obtain better empirical results, the results of this paper feel incremental compared to [Gubri et al (2022a)]
+
+- Section 3 and 4 are often confusing and contain some inaccuracies. In particular:
+
+-- After Eqn 1, p(y | x,w) is the likelihood and not the predictive distribution.
+
+-- In Section 3, experiments are mixed with the explanation of the methods and this creates confusion. Furthermore, in this Section the authors present adversarial attacks for BNNs assuming that the posterior is an isotropic Gaussian. However, for basically all approximate posterior inference methods commonly employed for BNNs, the posterior will in general never be an isotropic Gaussian. In view of this, I would re-organise the Section presenting the method for a general Gaussian posterior.
+
+-- L is Eqn 3 is not defined (I guess it is the loss, but please say it explicitly)
+
+-- In Section 4 the description of the experimental setting takes almost one page. To improve readability I would move some of the details (especially those about the details of the methods the authors compare against) in the appendix. 
+
+- Something that is not clear to me is why the authors need to develop a new method to attack BNNs, instead of using methods already available in the literature, see e.g. [1,2,3]. This should be at least discussed and motivated. Also, it is not clear how the authors are attacking BNNs trained with SWAG. Please, clarify
+
+- An important aspect that the authors should keep in mind (and discuss) is that BNNs are known to be more robust to adversarial attacks compared to standard neural networks [4] (depending on the approximate posterior method employed). As a consequence, the results of this paper seems to hint on the fact that while it may be harder to find adversarial attacks for BNNs, these may transfer more easily across different architectures.
+
+- Why in the experiments do you need to use a bigger $\epsilon$ for ImageNet than for Cifar-10? This is counterintuitive for me  
+
+
+[1] Liu, Xuanqing, et al. ""Adv-BNN: Improved Adversarial Defense through Robust Bayesian Neural Network."" International Conference on Learning Representations. 2018.
+
+[2] Yuan, Matthew, et al. ""Gradient-Free Adversarial Attacks for Bayesian Neural Networks."" Third Symposium on Advances in Approximate Bayesian Inference. 2020.
+
+[3] Carbone, Ginevra, et al. ""Robustness of bayesian neural networks to gradient-based attacks."" Advances in Neural Information Processing Systems 33 (2020): 15602-15613.
+
+
+
+The paper presents an interesting empirical idea with encouraging experimental results. The quality of the paper is hindered by the clarity of the writing, some inaccuracies, and missing discussion and justification about the methods used to train and attack a BNN. ",Recommendation: 5: marginally below the acceptance threshold,Area: Deep Learning and representational learning
+"The paper presents a loss function called ASLoss as an adjunct for classification loss to address the confusion issue under data insufficiency and class imbalance cases. The ASLoss can be decomposed into inner aggregation, outer separation and boundary constraint, which contraints the representation to have some invariant characteristics. The effectiveness is demonstrated by experiments.
+
+Pros:
+The authors implement the ASLoss with different model architectures and show the effectiveness of the method. 
+
+Cons:
+The idea is exactly the same as metric learning loss. The three components, inner aggregation, outer seperation and boundary constraints are widely used in well-known paper like SimCLR and other contrastive learning paper or triplet loss paper. I do not see any references related to metric learning and the experiments in the paper are not strong enough to support that this method is very effective in the imbalanced learning or few-shot learning scenarios. To insert the ASLoss into classification problem is similar to the idea of supervised contrastive learning. I do not see enough novelty in this paper. 
+
+Some other baseline models should be considered in imbalanced learning such as LDAM.
+The authors ignored the work in metric learning e.g., contrastive learning and triplet loss, and proposed a loss function ASLoss which is very similar to those paper. I found the paper lack of novelty and the experimental results are not strong enough to support that this loss function is critic to this setup.","Recommendation: 3: reject, not good enough",Area: Deep Learning and representational learning
+"This paper explores the computational features that result from a neural network with weights of fixed polarity. The authors demonstrate through proofs in constrained settings, and experiments in both constrained and more general settings, that networks with fixed and appropriately initialized weight polarity learn faster than randomly initialized networks. They also demonstrate that for randomly initialized networks of sufficient size, constraining the polarity of the weights in the update function does not compromise learning.
+
+The paper proposes  a learning algorithm which is a variant on stochastic gradient descent but which does not permit polarity changes in the weights (Freeze-SGD). The paper compares networks trained under this algorithm (frozen nets) with networks trained under regular SGD, including networks that have previously had some pretraining. They present a theoretical trade-off between network representational capacity and learning speed, as a function of the network’s polarity being fixed.
+
+In experiment 1 they consider single-layer networks on the 5D-XOR problem (the first 2 dims are classic XOR and the final 3 dims are noise). They compare learning rates of 3 networks to consider the influence of two factors: fixed weight polarities and well-chosen polarity patterns. The first net is initialised with the weights set to have the correct polarity combination for the task (a priori knowledge) and which uses a polarity-frozen update rule the authors propose. The second network uses this same update rule but is initialised with random small weights (presumably of the same scale), and the final network uses random weights and vanilla SGD. The network which had both the correct % polarity and used the polarity-preserving update rule learned the fastest.
+
+In experiment 2 they consider image classification with AlexNet on the datasets Fashion-MNIST and CIFAR-10, and consider the same three initialisation and update conditions.  
+
+In experiment 3 they compare initialising the network with ImageNet-trained weights vs Imagenet-trained polarity %s, to assess whether transfer between tasks is more effective when transferring the weights magnitudes and polarities or simply the  polarity alone (both under the polarity-preserving update rule). This yielded a very surprising result that polarity alone resulted in faster learning on the new tasks. 
+
+The paper then calculates the probability that a randomly initialised network with a fixed polarity update rule will never be able to learn the XOR task. The experimental results closely match the theoretical results.
+
+*Strengths:*
+- A very interesting idea of broad and general interest to both the computational neuroscience community and the ML community.
+- The authors explore the idea of fixed weight polarity is some depth, discussing the theoretical benefits and costs of fixed-polarity networks (costs: limits on representational capacity, pros: learning speed).
+- Nicely designed experiments in both toy and more realistic settings (however see comment below on an important way they can be improved).
+- Beautifully written.
+
+*Weaknesses:*
+- In all experiments, but most crucially in experiments 1 and 2: The authors should do the final control experiment in which they initialize the network with the same weights as Freeze-sufficient polarity (set to be the correct % polarity) but without the frozen learning algorithm. This will truly isolate the two factors of (1) initially setting the weights % with the correct polarity, and (2) keeping that weight polarity throughout training. This yields a fully factorized experimental design which is tidier for isolating the two contributing factors and their interactions. It may be that initializing the network with the correct polarities but without constraining these polarities via the update rule, is sufficient for the network to gain the same benefits. This experiment would tell us these sufficiency conditions.
+
+- I couldnt see whether in each experiment the initial weights were set with the same generative process for the different experimental conditions (and so have the same magnitude distribution). To ensure that different weight magnitude distributions (which are known to affect learning rates) are not playing a role in these results, the Freeze- in polarity vs Freeze Rand, vs Fluid weights should all start with the same magnitude distribution, despite the differences in polarity. For these results to be interpretable this must be true - and so I assume this is the case - but I could not see this mentioned in the text (perhaps I missed it) and it’s quite an important feature to highlight.
+
+- Could the authors comment on whether randomly initialised networks trained with SGD learn polarity early on in training? I am aware that weight magnitudes are typically learned very early on in training but am not sure whether polarity is also a commonly learned early feature of weights with SGD. If this is known, it would help to complete the picture and could be added to the discussion.
+
+This paper explores the computational features that result from a neural network with weights of fixed polarity. The authors demonstrate through proofs in constrained settings, and experiments in both constrained and more general settings, that networks with fixed and appropriately initialized weight polarity learn faster than randomly initialized networks, and that for randomly initialized networks of sufficient size, constraining the polarity of the weights in the update function does not compromise learning. In my opinion the findings are novel and very interesting, but subject to a few caveats that need confirming.","Recommendation: 8: accept, good paper","Area: Neuroscience and Cognitive Science (e.g., neural coding, brain-computer interfaces)"
+"This paper performs an analysis of distributional reinforcement learning using a regularization perspective. Specifically, under the assumption of a particular decomposition of the value distribution, they argue that distributional RL provides a risk-sensitive entropy regularization when approximated via the neural fitted Z-iteration framework (something also introduced in this paper).
+# Strengths
+This paper presents an interesting analysis of distributional RL that can be useful for better understanding its differences with traditional (expectational) RL, and likely lead to better algorithms.
+
+# Weaknesses
+## Clarity
+The main weakness of this paper is its clarity. There is a lot going on and lots of notation to keep track of (sometimes not presented consistently) which makes it hard to follow. Some points related to clarity below:
+1. What is $\mu$ in equation (4)? It has not been introduced yet.
+1. In the discussion after equation (4) up to the end of page 3 it's not very clear what $F^{s,a}$ and $F^{s,a}_{\mu}$ are, how they differ, and what the role of each is. A more elaborate discussion may help address point 1 above.
+1. At the bottom of page 3 it says ""Next, we use $p^{s,a}(x)$ to express the true target probability..."", but then it doesn't seem like $p^{s,a}$ is used again. Should this be $\mu^{s,a}$?
+1. In the discussion below equation (6) it's interesting and somewhat counterintuitive that estimates at the current $s,a$ are evaluated against the next state-action $s',a'$. It would be nice to have some more discussion, and perhaps even a diagram/figure for better exposing this.
+1. In equation (7), where did the horizon $T$ come from? This is the first time it's been introduced and seems to be in conflict with the discounted and infinite-horizon problem setup that has been introduced thus far.
+1. In equation (8) should the expectation be sampling from $P(\cdot | s_t, a_t)$ instead of $\rho^{\pi}$?
+1. Equation (9) seems to me to be somewhat in conflict with what was presented in equation (6), where estimates at the current $s,a$ are evaluated against the next state-action $s',a'$. The rest of the discussion seems to follow equation (9), but then I'm confused as to how equation (6) (and the discussion following it) fits in.
+1. In equation (9) (and sentence following it) it seems we're in a tabular setting, yet you have $q_{\theta}$. What is the role of $q_{\theta}$ in a tabular scenario? What is it approximating and how?
+1. In the paragraph following equation (9) it says ""can normally be obtained via bootstrap estimate $\mu^{s_{t+1},\pi_Z(s_{t+1})}$ similar in Eq. 6."" Can you elaborate on this? It's not clear what is meant by this statement.
+1. In Lemma 1 and Theorem 1 there is an assumption of an upper-bound $M$ on the entropy term. Can this be any constant? From the proof it seems all that is necessary is boundedness, so it would be good to clarify the role of $M$ here. In particular, for finite states and actions the entropy term will always be bounded, so the assumption seems to be only necessary when one or the other is not finite.
+1. More importantly, shouldn't the upper-boundedness assumption be on $f(\mathcal{H}(\ldots))$? Otherwise, it seems one can pick $f$ adversarially to make the theorem false.
+1. In Lemma 1, what is the $sd$ subscript in one of the $\mathcal{T}$s? Should it just be $\mathcal{T}_d$?
+1. Why are you using a finite horizon $T$ in the statement of Lemma 1? It does not appear to be necessary and is related to the point made above.
+1. Figure 1 is nice, but it's not totally clear what the authors are trying to show there. Providing more details in the caption (or in the main text) would help illustrate how it connects to the paper's analyses.
+1. In the first line of page 7 is the $\epsilon$ with $\mathbb{E}[\epsilon]=0$ the same $\epsilon$ from equation (4)?
+1. In the line after equation (12) it says ""we consider a particular increasing function $f(\mathcal{H})$, but there is no $f$ in equation (12).
+1. In the first paragraph of section 4 it says QR-DQN is also evaluated, but then later it seems the authors use IQN, not QR-DQN.
+1. In section 4.1 there is a sentence ""Firstly, it is a fact that the value distribution decomposition... owing to the leverage of target networks."" It is not clear what is meant by this sentence.
+1. In section 4.1 it says ""demonstrate that C51 algorithm can still achieve similar results _under the cross entropy loss_"", which is a little confusing, since C51 was introduced with a cross entropy loss.
+1. In the first paragraph of section 4.1 there is some discussion using $\varepsilon$ which is rather confusing:
+    1. Is it same as the $\epsilon$ used earlier in the paragraph (for the continuous decomposition) or different?
+    1. The same $\varepsilon$ is used to refer to ""the proportion probability"" _and_ ""the true $\varepsilon$"", which makes things confusing.
+    1. It appears $\varepsilon$ is referring to the same $\epsilon$ object from equation (4), but they are different symbols, which makes things confusing.
+1. In general, I found the first paragraph of section 4.1 really hard to follow. Since it is quite important to the paper's contributions, it needs to be clarified.
+
+## Assumptions
+In section 3.2 the authors assume that $F^{s,a}$ satisfies ... eqn (4). The rest of the paper's analysis seems to hinge on this assumption, but it is not clear to me how reasonable an assumption it is to make.
+
+## Comparison to related work
+Another weakness is that it is missing discussion with a very related work:
+* [Clare Lyle, Pablo Samuel Castro, Marc G. Bellemare. A Comparative Analysis of Expected and Distributional Reinforcement Learning. AAAI 2019](https://arxiv.org/abs/1901.11084)
+
+Lyle et al. prove that for tabular and linear function approximation, distributional and expectational RL are equivalent; with non-linear approximators distributional and expectational are _different_, but sometimes distributional can hurt performance. This seems to be in contrast with some of the wording in the paper under review, where the authors make statements like (emphasis is mine): ""we illuminate the **superiority** of distributional RL over expectation-based RL."".
+
+# Minor suggestions
+* Second line of page 2 should read: ""result is based on two analy**tical** components, ... by leverag**ing a** variant of gross...""
+* Top line of page 5 should say ""risk-neu**t**ral"".
+* In section 3.3 when you introduce _Distribution-Entropy-Regularized Policy Iteration_ you may as well introduce the acronym DERPI (instead of waiting until the next page).
+* Above equation (12) it should say ""**objective** function"", not ""objection function"".
+* Below equation (12) it says ""we use the target value distribution neural network $q_{\theta^*}$"". Then why not just use $q_{\theta^*}$ directly in equation (12) to make it clear?
+* In **Environments** in section 4 it says three Atari games were used: Breakout, Seaquest, and Asterix. But it seems Hero is being used instead of Asterix.
+* Please specify what the shaded areas represent in your figures.
+* Please restate lemmas/theorems in the appendix when you present the proofs.
+I think this is a nice paper that can be an important contribution to further understanding distributional reinforcement learning and can help advance research in this area. However, there is a fair bit of work to do on the clarity front to make this paper useful for others wishing to build on it.
+
+As it is, I do not believe this paper is ready for publication yet. However, I do believe the authors have an important contribution to provide, so I would encourage them to work on the clarity of the writing and exposition.","Recommendation: 3: reject, not good enough","Area: Reinforcement Learning (eg, decision and control, planning, hierarchical RL, robotics)"
+"This work studies front-door and back-door adjustment using tensor product of learned kernels, generalizing Singh et al (2021) which employed fixed-form kernels.  The authors establish consistency for the estimators, and demonstrate improved performance on IHDP and a synthetic high-dimensional benchmark.
+
+---
+
+Post-rebuttal update: Thank you for your response. I'm raising my score given the new experiments.
+The proposed method combines the tensor product formulation, which simplifies the estimation of ATT, and kernel learning, which leads to improved flexibility.
+
+My main concerns are the relative lack of novelty, and the significance of the contribution: 
+* Broadly speaking, the idea of using learned kernels in kernelized estimators for causal effect have been well-studied (Xu et al, 2021a; 2021b).  For the specific problems of back-door and front-door adjustment in this work, the generalization of the corresponding kernel estimator (Singh et al, 2021) is straightforward, and does not appear to introduce new challenges.
+* The lack of novelty will not be an issue if the benefits of the proposed method are more clearly demonstrated, but I'm not really sure if this is the case here: on the theoretical side, the authors established consistency results with worse rates than Singh et al (2021); thus, no provable benefits over fixed-form kernels were demonstrated.  On the empirical side, the empirical improvements are mainly demonstrated on the dSprite dataset, which is highly synthetic, and does not appear to relate to real-world problems well.
+
+In aggregate, I feel there should be more demonstration of the contributions from either side, before there is a compelling case for acceptance.
+Pros:
+
++ Proposed algorithm is a natural and intuitive extension
+
+Cons: 
+
+- Novelty is lacking
+- Neither theoretical nor practical benefits were clearly demonstrated",Recommendation: 6: marginally above the acceptance threshold,"Area: Probabilistic Methods (eg, variational inference, causal inference, Gaussian processes)"
+"This paper proposed a method that extends weighted least squares to deep neural networks for hyperparameter selection in unsupervised domain adaptation. In theory, the authors show that the target error of the proposed algorithm is asymptotically not worse than twice the error of the unknown optimal aggregation. Numerical validate the superiority of the proposed method over the DEV and the IWV method. 
+Strengths:
+
+1: This paper proposes a simple but effective method that extends weighted least squares to deep neural networks for hyperparameter selection in unsupervised domain adaptation.
+
+2: Experiments on different tasks are conducted to verify the superiority of the proposed algorithm.
+
+3: This paper is well-written and easy to follow. The background knowledge is presented well. The readers can easily understand the paper.
+
+
+Weaknesses:
+
+1. The baselines are few. Do the baselines include important and all the SOTA UDA methods?
+
+2. In theory, the authors show that the target error of the proposed algorithm is asymptotically not worse than twice the error of the unknown optimal aggregation. Such a bound cannot provide guarantees of better performance of the proposed method over others.
+
+
+
+This paper proposes the first method that extends weighted least squares to deep neural networks for hyperparameter selection in unsupervised domain adaptation. The method is technically sound. 
+
+------Update------
+
+I have read the author's response and most of my concerns are addressed. I will keep the score for acceptance.",Recommendation: 6: marginally above the acceptance threshold,Area: Deep Learning and representational learning
+"This work studies Inter-silo record-level DP in cross-silo federated learning, where all communications to the server should satisfy item-level DP. The authors investigate convex optimization and design algorithms that achieve near-optimal performance for both convex and strongly convex cases. With amplification by shuffling, the error rate matches the optimal rate for central differential privacy. The results are supported by empirical evidence.
+Strengths
+- This work provides the first convergence results for convex optimization and ERM under ISRL-DP to the best of my knowledge.
+- Near-optimal rates are obtained for stochastic convex optimization and ERM for convex and strongly convex functions. 
+- The practical setting where client data distributions are heterogenous is considered and convergence results are provided. 
+- The authors provided empirical results for the proposed algorithms, and the performance is encouraging.
+
+Weakness
+- The lower bound proof uses an indirect approach using privacy amplification by shuffling. However, privacy amplification holds under certain conditions on $\epsilon_0, \delta_0$ and may lead to extra log factors, so tight lower bounds may not be obtained for all parameter regimes. What's the main difficulty in directly proving lower bounds for ISRL-DP?
+- Presentation: the table summarizing the results (figure 3) can be made larger and more readable. 
+This work provides convergence rates for SCO and ERM with convex losses under ISRL-DP, verified by experiment results. A minor issue is that the lower bound technique is indirectly proved and may not lead to tight rates for all parameter regimes. ",Recommendation: 6: marginally above the acceptance threshold,"Area: Social Aspects of Machine Learning (eg, AI safety, fairness, privacy, interpretability, human-AI interaction, ethics)"
+"This paper proposes a supervised learning framework that utilizes the philosophy of counterfactual learning to enhance the node classification performance. Specifically, this paper utilizes a counterfactual transformation module to construct sub-ego-graphs that are positively correlated to the label information, and explores the complements of these sub-ego-graphs as negative counterparts for contrastive learning, which are negatively correlated with the label information (or not as positively correlated as the former according to the formulation in this paper). The learning framework explores five objectives to simultaneously fulfill the purposes of supervised learning, counterfactual ego-graph construction, and sparsity guarantees of the ego-graphs. The proposed framework improves the performance of the node classification tasks when applied to vanilla GNN backbones.  
+
+S1:
+The idea of improving GNNs’ performance on node classification tasks by generating counterfactual examples is an interesting and well-motivated.
+
+W1:
+It seems like representation of an edge (i.e., Section 4.2) involves some engineering tricks, so ablation studies are needed upon each of these tricks to demonstrate that the actual performance improvements are most from the proposed high-level philosophies. 
+
+W2:
+The high-level idea of the counterfactual transformation module (CTM) is very similar to the augmentation module proposed in ADGCL [1], which may give the readers a feeling that the proposed method re-packages the idea in ADGCL with the concepts of counterfactual learning. I think the authors should discuss [1] in this paper.
+
+W3:
+The proposed framework involves many sub-modules and objectives, which makes it hard to judge what are the core contribution of the proposed method. I would suggest the authors to conduct extensive ablation studies to demonstrate and justify their design choices. 
+
+W4: 
+[2] also studied counterfactual data augmentation on graphs. The authors should also include discussion of it.
+
+W5:
+The experimental setting is not clearly described. According to my own implementation based on DGL, GIN underperforms badly on node-level tasks (e.g., almost 10% worse than vanilla GNNs on benchmarks with public splits), which does not align with the results from this paper. Besides, RGCL and AutoGCL are targeted for the graph classification task and the authors does not specify how they transfer these framework into the settings for the node classification. 
+
+[1] Adversarial graph augmentation to improve graph contrastive learning. NeurIPS 21. \
+[2] Learning from counterfactual links for link prediction. ICML 22.
+
+
+
+Utilizing the concept from counterfactual learning into the graph machine learning field is interesting and well-motivated. However, several formulations and implementations seem to come from the existing works. Besides, ablation studies on multiple design choices are missing, which made it difficult to judge the research contribution of this work. 
+
+Therefore, I think this paper requires substantial revision, and I recommend rejection.
+
+
+===
+
+post rebuttal: I appreciate the detailed response. After reading all the reviews and responses, I decide to keep my score.","Recommendation: 3: reject, not good enough",Area: Deep Learning and representational learning
+"The authors argue that our ability to optimize a model trained with DP-SGD is governed by a quantity they call TAN (the total amount of noise), specifically $\Sigma^2 = 2 \sigma^2 N^2/(B^2 S)$, where $\Sigma$ is the TAN, $\sigma$ is the scale of the added Gaussian noise, $N$ is the dataset size, $B$ is the batch size and $S$ is the number of updates.
+
+Additionally, they show empirically that when $\sigma \gtrsim 2$, the privacy parameter $\epsilon$ becomes a simple function of $\Sigma$ and $\delta$. Since it is standard to set $\delta \approx 1/N$, in practice this means that the privacy is determined solely by $\Sigma$, the TAN. Meanwhile, the privacy loss $\epsilon$ is very large when $\sigma \ll 2$.
+
+The authors propose to exploit this observation by tuning hyper-parameters with small $\sigma$, small batch size $B$ and large privacy loss $\epsilon$, before extrapolating those hyper-parameters to $\sigma \gtrsim 2$ while increasing the batch size to ensure that the TAN $\Sigma$ is constant. This significantly reduces the privacy loss $\epsilon$ however it also significantly increases the compute cost of training. Extrapolating hyper-parameters from cheap non-private training runs to expensive runs with tight privacy guarantees reduces the total computation required to achieve strong performance with DP.
+Strengths:
+1) Integrating the constraints of DP-SGD with optimization theory, in order to reliably predict good hyper-parameter choices, is one of the most important problems that needs to be solved in order to make differentially private deep learning practical. I'm pleased to see the authors tackle this difficult and important problem.
+2) The metric proposed by the authors is intuitive and it appears to provide some helpful intuition.
+3) The authors achieve strong performance when training from scratch on ImageNet with DP-SGD.
+
+Weaknesses:
+1) If TAN were an accurate measure of optimizability, then we should expect the train accuracy to be roughly constant at fixed TAN. However in practice, the authors find in figure 1 that the test accuracy decays log-linearly at fixed TAN as the batch size rises. I feel that the current paper is quite confusing because this discrepancy is not explicitly stated anywhere. I'd encourage the authors to make this explicit, and to explore in more detail why this discrepancy arises (eg comparing test vs train performance). 
+
+2) As discussed above, Figure 1 shows that TAN over-estimates the performance of large batch sizes. It would be nice to also see a figure at fixed batch size, sweeping the number of steps S, to see whether TAN under/over-estimates the performance of small/large step budgets.
+
+3) As a minor point, note that on some truly sensitive data we cannot train non-private models (even internally). It would be good to acknowledge that the hyper-parameter transfer process described here cannot be used in these cases.
+
+4) For many of the experiments, key hyper-parameters are lifted from prior work (eg step budget, target batch size). Is it not possible to directly infer good settings for these hyper-parameters using the TAN framework?
+
+5) The paper essentially only considers ImageNet (with some very limited experiments on CIFAR-10). Since very few groups have run experiments at this scale it is not clear how challenging the baseline from De et al. is in practice.
+
+
+On the positive side, the authors identify an important and difficult problem, and provide some useful insights. However on the downside TAN is not a reliable measure of performance in practice, and the authors only achieve strong results on one dataset so it is not clear how reliable the methodology is.
+
+I have scored the paper weak accept, however I would encourage the authors to improve the clarity of the writing and to empirically explore in more detail how test accuracy depends on (batch size, step budget, added noise) under the constraint of constant TAN.",Recommendation: 6: marginally above the acceptance threshold,"Area: Social Aspects of Machine Learning (eg, AI safety, fairness, privacy, interpretability, human-AI interaction, ethics)"
+"1. This paper presents an information-theoretic view of SSL methods showing that current methods happen to maximize meaningful information-theoretic quantities.
+2. The paper also presents a generalization bound on downstream tasks based on the above information-theoretical quantities.
+3. Crucial to these results is the fact that the paper assumes a certain kind of stochasticity in the input, which allows information-theoretic results for a deterministic network (rather than a stochastic network as is typical). 
+Strengths
+====
+1. It is always valuable to cast heuristic objectives under a new and more formal perspective/framework, which this paper achieves.
+2. Most of the discussion in the paper are fairly intuitive and easy to follow (at least until the derivation of VicReg).
+3. The paper also presents a neat generalization bound for SSL that offers better guarantees than prior work (in terms of dependence on number of classes, and on the labeled dataset size). The bound depends on the three main terms of VicReg, thus providing a neat theoretical justification of VicReg. The proof of this result appears non-trivial (I've not checked it).
+
+Weaknesses
+====
+
+My main concern is that I am not convinced of the significance of the results, however ""neat"" they seem to be. (Admittedly, this may also be due to the fact that I do not directly work in information theory.)
+
+1. Although the information-theoretic view seems novel in that no one has pinned it down this way before, it is unclear to me what the significance is. When one examines the VICReg objective, it is fairly natural to believe that some kind of mutual information is being maximized: decreasing the off-diagonal terms of the covariance of Z while increasing the diagonal terms must naturally correspond to increasing the entropy H(Z); bringing Z and Z' closer together should correspond to reducing H(Z|Z'). The core connection in itself, I'm afraid, is not surprising.
+
+2. Although the generalization bound makes a neat connection to the pieces of VicReg and is highly non-trivial (for which I greatly appreciate the authors' effort), it's unclear how significant of an insight this bound is. 
+ 
+3. The paper seems to claim that its information-theoretic formulate ``fully recovers the VICReg objective''. But is it right to say that the information-theoretic VICReg objective doesn't actually match the exact VICReg objective? e.g., maximizing $\log |\Sigma_Z|$ would correspond to maximizing the $\log$ of the diagonal variance terms, but in VICReg, this $\log$ wouldn't be there? 
+
+4. The paper makes a lot of *strong* (and novel) distributional assumptions to derive the existing objective. I understand that this is necessary to (a) resolve well-known information-theoretic quantities into well-known loss functions and (b) deal with a deterministic network. Given that (b) is novel, it'd be nice if (b) was also a technically significant contribution, which again is not clear to me. 
+- One question to the authors is, without these Gaussian assumptions, if we were forced to deal with a stochastic network, could one establish similar connections between VicReg and the mutual information maximization problem?
+
+
+
+The paper has neat results establishing the existing SSL objectives (VICReg & SimCLR) in theoretical foundations. However, I am not convinced of the significance of these results, at least to the ICLR community, as the takeaway in the paper is essentially ""VicReg does make sense from a formal point of view"". In an ideal world, I'd have hoped to see this paper (a) derive an insight that tells us something _new_ about how SSL works OR (b) suggested new algorithms. Or perhaps the paper simply hasn't laid out its own significance well enough or I'm missing something due to my lack of expertise in information theory.
+
+",Recommendation: 5: marginally below the acceptance threshold,Area: Unsupervised and Self-supervised learning
+"The paper proposes to use implicit differentiation in value iteration networks, allowing for a deeper network structure/more iterations of planning. This is because the implicit gradient has a constant complexity with respect to the number of planning iterations.
+**strengths**
+
+* The paper identifies and fixes an issue with an existing method. Value iteration networks do not scale to high numbers of planning iterations. Implicit differentiation reduces the cost of the gradient computation, which allows using many more planning steps.
+* Experiments show that implicit gradients allow using more planning iterations for the same cost of gradient computation. The authors also show that successful models can be trained with very high numbers of planning iterations using implicit gradients, while the same is not true of explicit ones.
+
+**weaknesses**
+
+I have some concerns about the results and the presentation. I will make an overview of the experiments and how I interpret the results below to make that clear.
+
+**overview of experiments**
+
+The paper has 4 experiment setups: 1) 2D navigation 2) visual navigation 3) configuration-space manipulation 4) work-space manipulation.
+
+**2D navigation**
+
+There are maps of size 15x15, 27x27 and 49x49. According to Figure 2, in both 15x15 and 27x27 there exist explicit planners which reach 100% success. In 49x49 maps, the best explicit planner (SymVIN with 30 iters) reaches about 85% success.
+
+According to Figure 4, the implicit planners match the performance of explicit ones in all scenarios, and even exceed that in 49x49 with 80 iterations using ConvGPPN. That being said, according to Figure 6 the runtimes of implicit planners in the 49x49 task seem impractical for all models (except VIN, which performs poorly).
+
+To sum up, implicit vs explicit perform roughly on par. There are setups where implicit works better, but the runtime gets quite high.
+
+**visual navigation**
+
+According to table 1, implicit methods clearly outperform explicit ones. However, table 1 averages results across 30, 50 and 80 iterations. We can find individual runs in Figure 13. Here, the best explicit methods are SymVIN and ConvGPPN with 30 iterations, which reach ~100% success. The implicit ones also reach this performance. To sum up, implicit vs explicit perform on par.
+
+**configuration-space manipulation**
+
+There are 18x18 and 36x36 setups. Again, table 1 shows implicit methods outperforming the others on averaged results. Figure 11 contains individual results for 30, 50 and 80 iterations. In both 18x18 and 36x36, the best explicit method (SymVIN with 30 iters) reaches ~100% success rate. Implicit methods also reach this performance. So again, the two are on par.
+
+**work-space manipulation**
+
+Similar to configuration space, averaged results favor implicit methods. According to Figure 11, the best explicit methods are SymVIN and ConvGPPN with 30 iterations, and they reach between 85 and 90% success. The best implicit method seems to be SymVIN with 50 iterations. This performs similar to the explicit ones, but perhaps with a slight edge. Without exact numbers I'd have to say the best explicit and the best implicit perform on par.
+
+---
+
+Looking at these results, I have two main concerns:
+
+* Implicit and explicit methods appear to perform on par, if we compare the best explicit method for each setup with the best implicit method. The only setup where implicit has an edge is the 49x49 2D navigation task. However the runtimes of the implicit method here appear impractical. The backward pass of SymVIN takes 50 seconds according to Figure 6, which is quite long. That would mean over an hour for 100 gradient updates.
+* I find the presentation a bit misleading at times. In Table 1, it doesn't make sense to me to average across planning iterations. A fair comparison would be best-vs-best. Also, I find that there is not enough discussion of runtimes. I greatly appreciate Figure 6 but I still think more space should be dedicated to discussing runtimes. The results don't seem to be as simple as ""implicit gradient is faster"". There are some settings where the implicit gradient is slower than the explicit one (e.g. 49x49 SymVIN with 30 iterations) and settings where the fact that the implicit gradient is faster doesn't matter too much because it is still not fast enough (e.g. 49x49 ID-SymVIN backward pass takes close to a minute). A fair comparison would also include the runtime of the best implicit method against that of the best explicit one.
+
+Please let me know if I'm misinterpreting the results here.
+
+My recommendation would be to point out a setup where a) the implicit version is feasible, while the explicit is not b) the implicit version has an edge over the explicit one. By b) I mean that the longer planning horizon allows the method to reach a level of performance that an explicit gradient cannot reach with any number of iterations that is applicable or any choice of model. This would make it easier for the reader to understand when implicit gradients are helpful. I have searched for such a setup in the paper but couldn't find it (see my process above under ""overview of experiments"").
+
+**some minor points**
+
+* Can the authors define what they mean by divergence? Do you mean that the gradient vanishes or explodes?
+* One missing related work that I spotted: [1]. It has a similar goal as this paper: scaling up planning to larger environments.
+
+[1] Value Iteration Networks on Multiple Levels of Abstraction, http://www.roboticsproceedings.org/rss15/p14.pdf
+The paper proposes using implicit differentiation in value iteration networks (VINs). This allows using many more planning iterations than usual. The authors show that they can successfully train VINs with very high numbers of planning iterations, which is not possible using explicit gradients. I generally do not see a performance gap between implicit and explicit gradients in the experiments. The few cases where there is a benefit for implicit methods seem to also come with a very high runtime. The presentation does not make this very clear due to the reporting of averaged results. I find the idea of using implicit differentation in VINs very promising and interesting, but the experimental results and presentation currently do not convince me. The paper can be made a lot stronger by including experiments which show implicit methods clearly outperforming explicit ones and with reasonable runtimes. At the current stage, I see the paper as below the threshold of acceptance.",Recommendation: 6: marginally above the acceptance threshold,"Area: Reinforcement Learning (eg, decision and control, planning, hierarchical RL, robotics)"
+"This paper focused on exploring and extending linear-relaxation-based sample-wise robustness certification to evaluate the robustness of trained neural networks against Universal Perturbations (UPs). The authors pointed out an interesting intersection between universal adversarial perturbations (UAPs) and backdoor triggers. They showcased how the robustness certification to UPs of neural networks can impact these two lines of effort. The theoretical contribution evaluates the generalizability of the effects of the UPs computed using observed samples to unseen data populations. Detailed empirical evaluation regarding multiple perspectives of the proposed method is presented on two standard computer vision benchmarks (MNIST and CIFAR-10) regarding five different model structures (Conv-small, Conv-4-layer, Conv-big, ResNet-2B, and ResNet-4B)
+Strength:
+
+1. This paper focused on a critical problem, certifying the robustness of neural networks to UPs;
+2. The paper is well-written. I enjoyed reading this work;
+3. A clear structure for recognizing the road map of existing work in UAPs, backdoors, and robustness certification, which facilitates readers to position this work in an interesting intersection between UAP attacks and backdoor attacks;
+4. Interesting and solid technical efforts. Given the lack of theoretical analysis in existing UAP and backdoor attacks, the proposed theoretical analyzing framework in this paper gives an interesting first attempt toward a better understanding of neural networks' robustness against these two types of threats;
+5. Interesting experimental design. In particular, the author thoroughly evaluated the proposed UP certification and compared it with existing sample-specific certifications, and validated the results with three actual UAP attacks and two types of backdoor attacks. They also devised the theoretical efforts in practice and studied three implications of UP-robustness certification;
+
+Weaknesses:
+
+1. I find the intersection/similarity/difference between UAP attacks and backdoor triggers extended in this work quite interesting. Apart from the current related work section, I highly recommend the authors add a discussion to talk about the similarity/difference between these two lines of threats. Especially some of the recent work in the backdoor literature utilize this interesting intersection for stronger attack efficacy and better stealthiness [1,2] or effective defenses [3].
+2. I find most of the experimental settings well-detailed, except for the backdoor target-class identification experiment (Section 5.3). Please add more details to the threat model and the availability of the defender's knowledge, e.g., data accessibility.
+3. There is a limitation when using the proposed method to compare different UAP defenses regarding large norms (Table 7, Appendix C.1), i.e., all the results except the result on the IBP-trained model are trivial. I encourage the authors to add discussions on this limitation.
+
+References
+
+[1] Zhang, Quan, et al. ""AdvDoor: adversarial backdoor attack of deep learning system."" Proceedings of the 30th ACM SIGSOFT International Symposium on Software Testing and Analysis. 2021.
+
+[2] Zeng, Yi, et al. ""NARCISSUS: A Practical Clean-Label Backdoor Attack with Limited Information."" arXiv preprint arXiv:2204.05255 (2022).
+
+[3] Kolouri, Soheil, et al. ""Universal litmus patterns: Revealing backdoor attacks in cnns."" Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. 2020.
+
+This work resides at the interesting crossroads of UAP and backdoor attacks. The authors presented a novel certification methodology for UP-robustness together with a theoretical study of the result's generalizability. With empirical findings, the implications of this work are discussed in detail. This work has a number of intriguing technical/empirical findings that could lead to future work on backdoor defenses, UAP defenses, and more advanced robustness certification for these threats.","Recommendation: 8: accept, good paper","Area: Social Aspects of Machine Learning (eg, AI safety, fairness, privacy, interpretability, human-AI interaction, ethics)"
+"This paper proposes a novel out-of-distribution (OOD) detection algorithm with “store-and-compare” fashion: store the average pattern in the penultimate layer for each class, and during test, compute the inner product for the test blob with the stored pattern for the predicted class, and this inner product will be thresholded to determine OOD or not. The authors try to motivate the algorithm from Hopfield energy with a series of approximations, and also argue that the penultimate layer is more effective than the logit layer as used in most existing work. Experiments are conducted on vision datasets (two training sets CIFAR10 and CIFAR100, and 9 OOD sets), with comparison with three baselines, and demonstrated superior results most of the time.  
+strengths
+* The algorithm is intuitive and simple with strong empirical results, writing is easy to follow. 
+
+weakness
+* Lack of analysis and understanding on when the algorithm should be better than baseline, there are huge tables on many datasets and backbone networks, but not much insights on more granular analysis.  
+* Lack empirical analysis and visualization on the stored patterns
+* no results with ImageNet dataset with 1k+ classes, which seems a critical aspect of the algorithm: number of classes, especially given that the performance seems not as good on CIFAR100 than on CIFAR10. 
+
+
+
+More details below: 
+
+I don’t feel the need to motivate the algorithm with Hopfield network. At the end of the day, it seems all it does is to store the average outputs from the penultimate layer for each class, and during test time, we compute the inner product between the test blob and the stored “pattern” for the predicted class. I don’t feel motivating it with Hopfield energy is necessary, especially as there is a series of approximations not fully justified with empirical data demonstrated.  
+
+What I would prefer is to just start with the algorithm and briefly mention it could be motivated from Hopfield energy and put section 3.2-3.4 in the appendix, and leave more space for empirical analysis and visualization of the patterns remembered? For example, could we calculate the distances between classes and visualize the patterns in 2-D (or 3-D), and see where the ID and OOD examples land? even more interestingly, how are they evolving during training?  
+
+It is misleading to say “Similar performance gain can be observed when CIFAR100 is used as the ID training data” – if we look at Table 5 in Appendix A, where with ResNet34, ReAct is around 6% better on average. This raises several questions we should study, e.g., why on certain training sets the OOD performance is better,  why on certain backbone networks the OOD performance is worse than baseline, etc.. I believe these are important analyses to be done. Also interesting to see results on ImageNet with even more classes – Will the algorithm still perform better? or is it only good in the small-num-classes regime?   
+
+The proposed algorithm is not w/o any hyperparameters: we still need a threshold deciding what are OOD examples? OOD examples can be of any form. How do we determine such a threshold? is the threshold the same for each class or different for different classes? 
+
+About why the penultimate layer is better than the logit layer, I find the intuitive argument more convincing than the theoretical analysis. First, there are two strong assumptions w/o any justification: (1) z follows zero-mean Gaussian distribution, (2) $y_k^{id}$ follows another distribution $\cal{I}$ whose expected value is a positive number larger than the expected value of $y_{q\not=k}^{ood}$. At least, show empirical histograms to justify such assumptions? Second, there seems not much point to compare the inner products of two layers, what we care about is the relative values of the inner product of ID vs OOD examples in the same layer.   
+
+typos
+* “Intuitive Explanation.Given”, add space 
+* section 4.3.4, “computation(Hendr”, add space
+
+
+This paper proposed a novel OOD algorithm with an intuitive idea that simply compares the test examples with stored average patterns for the predicted class on the 2nd-to-last layer. It attempts to motivate it from Hopfield energy, which I don’t think is necessary; the intuitive argument that the penultimate layer is better than the logit layer is convincing and well supported by experiments, but theoretical analysis seems futile. Experiments are relatively comprehensive in terms of datasets, baselines and average performance, but not results with ImageNet dataset as state-of-the-art method ReAct did, and lack insights on when the algorithm should perform better than baseline. The writing is clear and easy to follow, w/o little typos. Overall I can see this becoming a good paper, but not in current form. 
+
+
+",Recommendation: 6: marginally above the acceptance threshold,Area: Deep Learning and representational learning
+"The authors propose a new bilinear knowledge graph embedding model named UniBi by learning a unique identity element in a group. The main idea is to constrain the norm and spectral radius of entity and relation embeddings, respectively. The authors provide thorough analyses to show that UniBi has theoretical superiority, strong robustness and interpretability, and competitive empirical results.
+## Strength
+1. The proposed UniBi is simple but effective.
+2. UniBi has good theoretical properties and the proof seems to be technically sound.
+3. The authors conduct extensive experiments and ablation studies to demonstrate the effectiveness of UniBi.
+4. This paper is well-written and easy to follow.
+5. Detailed experimental settings and codes are provided, so the reproducibility looks nice.
+
+## Weaknesses
+1. **Motivation**   
+    I think the introduction to why we have to model the identity element can be further improved. Although many existing bilinear models cannot learn a unique identity element, is it necessary for a KGE model?  I have no idea about the relationship between this property and the final performance after reading the submission.
+2. **Experiments**    
+    In Section 5.2, the authors claim that results in Figure 3(c) verify the existence of problems shown in Figures 1(a) and 1(b). However, I am wondering that if this result can verify the problem in Figure 1(b), since the imbalance degree eliminates the impact of the scale of the identity matrix.
+3. **Presentation**    
+    It seems that Definitions 1 and 2 are not used in the main text. Can we move them to the appendix?
+
+The authors propose an interesting and effective KGE model. The submission is technically sound and easy to read. The experiments are extensive and most of them are convincing. However, I have some concerns about the motivation and some experiments (see Strength And Weaknesses). I am open to raising my score if the authors properly addressed my concerns.",Recommendation: 6: marginally above the acceptance threshold,Area: Deep Learning and representational learning
+"This paper proposes a new diffusion-based T2I models to improve the compositional skills. The linguistic structures are incorporated with the diffusion guidance process based on the controllable properties of manipulating cross-attention layers in diffusion-based T2I models. The model is built based on the stable diffusion, and the proposed cross-attention design requires no additional training samples. The model can achieve SOTA compositional skills in qualitative and quantitative results.
+Strength:
+This paper proposes to manipulate the cross-attention representations based on linguistic insights. And the compositional performance can be obviously improved.
+
+Weakness:
+
+1. As shown in Figs. 4 and 5, the proposed diffusion model's effects are mainly observed with the color attributes. The authors should provide the comparison with more types of attributes to demonstrate the improvement of compositional skills.
+
+2. Why the quantitative comparisons between Stable Diffusion and Composable Diffusion are not conducted with the metrics of IS, FID, and R-prec?
+
+3. The authors have claimed that their method can also take the scene graphs as the inputs. They should also compare the results with existing scene-graph to image approaches. And the visual cases in Fig. 6 have some errors. For example, there is not beach in the middle column of Fig. 6, while beach exists in the scene graph.
+
+I think the proposed linguistic insights strategy is a useful trick for T2I diffusion models. However, the experimental results are not convincing enough.",Recommendation: 6: marginally above the acceptance threshold,"Area: Applications (eg, speech processing, computer vision, NLP)"
+"This paper proposes a novel model named BSTT for sleep staging. BSST integrates the transformer and Bayesian relation inference to simultaneously model spatial-temporal relations and effectively capture the spatial-temporal features of the brain. Bayesian relation inference, the core component of BBST, comes in two forms, Bayesian temporal relation inference and Bayesian spatial relation inference and is proposed to infer spatial-temporal relations of brain during sleep in the service of capturing spatial-temporal relations. Experimental results show that BSTT achieves the state-of-the-art in multiple sleep staging datasets.
+
+*Strength
+
+- The problem of modeling temporal and spatial relations in an interpretable way for sleep staging is well motivated and explained.
+
+- This paper introduces the Bayesian relational inference in detail in terms of graphics, figures and formulas. How data and output flow are explained in the Bayesian relational inference step by step.
+
+- This paper compares some recently proposed baselines, and obtains the results of SOTA on two datasets, and the accuracy is improved by two percentage points.
+
+- The ablation experiments were valuable in demonstrating the impact of the proposed methods.
+
+
+*Weaknesses
+
+- The authors should add a pipline diagram so that readers can understand the overall process.
+
+- In the problem definition of preliminaries, the input data only reflects temporal information and doesn't very reflect spatial information. The problem defined is more like a regular time series problem, which is difficult to directly contact with the spatial-temporal relations emphasized above.
+
+- Some components used in the paper aren't introduced or cited in detail, such as the multi-head spatial Bayesian relation inference component.
+
+It is interesting to infer the space-time relationship during sleep. This work provides some meaningful insights for sleep staging based on deep learning. Some details of the presentation need minor modification.","Recommendation: 8: accept, good paper","Area: Machine Learning for Sciences (eg biology, physics, health sciences, social sciences, climate/sustainability )"
